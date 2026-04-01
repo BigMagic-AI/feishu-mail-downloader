@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>飞书邮箱附件批量下载工具 v1.0.0</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #3370ff;
+  --blue-dark: #2b5bff;
+  --green: #00b578;
+  --orange: #ff9500;
+  --red: #ff4d4f;
+  --gray-50: #f7f8fa;
+  --gray-100: #f0f1f5;
+  --gray-300: #d0d3d6;
+  --gray-500: #8f959e;
+  --gray-700: #646a73;
+  --gray-900: #1f2329;
+  --radius: 12px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.08);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 50%, #f5f0ff 100%);
+  min-height: 100vh;
+  color: var(--gray-900);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 60px 24px 80px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.hero-icon {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(51, 112, 255, 0.25);
+}
+
+.hero h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--gray-900), var(--blue-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  font-size: 16px;
+  color: var(--gray-500);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px;
+  margin-bottom: 24px;
+}
+
+.card h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card h2 .num {
+  width: 28px;
+  height: 28px;
+  background: var(--blue);
+  color: #fff;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding: 12px 0 12px 36px;
+  font-size: 15px;
+  color: var(--gray-700);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 24px;
+  height: 24px;
+  background: var(--gray-50);
+  border: 1.5px solid var(--gray-300);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.steps li + li { border-top: 1px solid var(--gray-100); }
+
+.bookmarklet-area {
+  text-align: center;
+  padding: 28px 0 8px;
+}
+
+.bookmarklet-btn {
+  display: inline-block;
+  padding: 14px 36px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 10px;
+  text-decoration: none;
+  cursor: grab;
+  box-shadow: 0 4px 16px rgba(51, 112, 255, 0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
+  user-select: none;
+}
+
+.bookmarklet-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(51, 112, 255, 0.4);
+}
+
+.bookmarklet-btn:active {
+  transform: translateY(0);
+  cursor: grabbing;
+}
+
+.hint {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--gray-500);
+  text-align: center;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+  color: var(--gray-300);
+  font-size: 13px;
+}
+
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gray-100);
+}
+
+.console-area { position: relative; }
+
+.console-code {
+  background: var(--gray-900);
+  color: #a8b1c1;
+  padding: 16px 20px;
+  border-radius: 10px;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  max-height: 120px;
+  overflow-y: auto;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 14px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); }
+.copy-btn.copied { background: var(--green); border-color: var(--green); }
+
+.features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.feature {
+  padding: 16px;
+  background: var(--gray-50);
+  border-radius: 10px;
+}
+
+.feature .icon { font-size: 24px; margin-bottom: 8px; }
+.feature .label { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.feature .desc { font-size: 12px; color: var(--gray-500); }
+
+.warning {
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: #ad6800;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.warning strong { color: #873800; }
+
+.footer {
+  text-align: center;
+  padding-top: 32px;
+  font-size: 13px;
+  color: var(--gray-500);
+}
+
+@media (max-width: 520px) {
+  .container { padding: 32px 16px 60px; }
+  .hero h1 { font-size: 24px; }
+  .card { padding: 24px 20px; }
+  .features { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-icon">📎</div>
+    <h1>飞书邮箱附件批量下载</h1>
+    <p>一键自动遍历飞书邮箱收件箱，批量下载所有邮件附件，无需逐封打开</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1</span> 功能特性</h2>
+    <div class="features">
+      <div class="feature">
+        <div class="icon">⚡</div>
+        <div class="label">极速下载</div>
+        <div class="desc">直接点击附件下载按钮，无需打开预览</div>
+      </div>
+      <div class="feature">
+        <div class="icon">📊</div>
+        <div class="label">实时进度</div>
+        <div class="desc">悬浮面板显示处理进度与下载日志</div>
+      </div>
+      <div class="feature">
+        <div class="icon">🔄</div>
+        <div class="label">自动翻页</div>
+        <div class="desc">自动滚动加载全部邮件，按主题去重</div>
+      </div>
+      <div class="feature">
+        <div class="icon">⏱️</div>
+        <div class="label">速度可调</div>
+        <div class="desc">四档速度可选，按需平衡速度与稳定性</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span> 使用方法</h2>
+
+    <h3 style="font-size:15px;margin-bottom:12px;color:var(--gray-700);">方法一：书签栏按钮（推荐）</h3>
+    <ol class="steps">
+      <li>将下方蓝色按钮<strong>拖拽</strong>到浏览器书签栏</li>
+      <li>在浏览器中打开 <a href="https://www.feishu.cn/mail/" target="_blank" style="color:var(--blue)">飞书邮箱</a> 并登录</li>
+      <li>点击书签栏中的「附件下载」按钮</li>
+      <li>在弹出的悬浮面板中点击「开始下载」</li>
+    </ol>
+
+    <div class="bookmarklet-area">
+      <a class="bookmarklet-btn" id="bookmarklet" href="#">📎 附件下载</a>
+    </div>
+    <p class="hint">👆 将此按钮拖拽到浏览器书签栏即可使用</p>
+
+    <div class="divider">或</div>
+
+    <h3 style="font-size:15px;margin-bottom:12px;color:var(--gray-700);">方法二：控制台粘贴</h3>
+    <ol class="steps">
+      <li>在浏览器中打开飞书邮箱并登录</li>
+      <li>按 <kbd style="padding:2px 6px;background:var(--gray-50);border:1px solid var(--gray-300);border-radius:4px;font-size:12px;">F12</kbd> 或 <kbd style="padding:2px 6px;background:var(--gray-50);border:1px solid var(--gray-300);border-radius:4px;font-size:12px;">Cmd+Option+J</kbd> 打开控制台</li>
+      <li>将下方代码粘贴到控制台并按回车执行</li>
+    </ol>
+
+    <div class="console-area" style="margin-top:16px;">
+      <div class="console-code" id="codePreview"></div>
+      <button class="copy-btn" id="copyBtn" onclick="copyScript()">复制代码</button>
+    </div>
+
+    <div class="warning">
+      <strong>提示：</strong>Chrome 浏览器可能弹出「允许下载多个文件」的提示，请点击「允许」。首次粘贴控制台代码时，Chrome 会要求输入 <code>allow pasting</code> 确认，照做即可。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span> 常见问题</h2>
+    <details style="margin-bottom:12px;">
+      <summary style="cursor:pointer;font-size:14px;font-weight:500;padding:8px 0;color:var(--gray-700);">支持哪些浏览器？</summary>
+      <p style="font-size:13px;color:var(--gray-500);padding:4px 0 8px;">支持 Chrome、Edge、Arc 等 Chromium 内核浏览器。Safari 和 Firefox 未测试。</p>
+    </details>
+    <details style="margin-bottom:12px;">
+      <summary style="cursor:pointer;font-size:14px;font-weight:500;padding:8px 0;color:var(--gray-700);">下载的文件保存在哪里？</summary>
+      <p style="font-size:13px;color:var(--gray-500);padding:4px 0 8px;">保存在浏览器默认下载目录（通常是"下载"文件夹）。</p>
+    </details>
+    <details style="margin-bottom:12px;">
+      <summary style="cursor:pointer;font-size:14px;font-weight:500;padding:8px 0;color:var(--gray-700);">可以只下载特定发件人的附件吗？</summary>
+      <p style="font-size:13px;color:var(--gray-500);padding:4px 0 8px;">可以。先在飞书邮箱中通过搜索或筛选条件过滤出目标邮件，工具会处理当前列表中的所有邮件。</p>
+    </details>
+    <details style="margin-bottom:12px;">
+      <summary style="cursor:pointer;font-size:14px;font-weight:500;padding:8px 0;color:var(--gray-700);">下载速度太快会被限制吗？</summary>
+      <p style="font-size:13px;color:var(--gray-500);padding:4px 0 8px;">一般不会。如遇异常，可在面板中选择「标准」或「慢速」模式降低速度。</p>
+    </details>
+    <details>
+      <summary style="cursor:pointer;font-size:14px;font-weight:500;padding:8px 0;color:var(--gray-700);">会影响邮件的已读/未读状态吗？</summary>
+      <p style="font-size:13px;color:var(--gray-500);padding:4px 0 8px;">会。工具需要逐封点击邮件来查看附件，这会将未读邮件标记为已读。如需保持未读状态，可在下载完成后手动标记。</p>
+    </details>
+  </div>
+
+  <div class="footer">
+    v1.0.0 · Made with ❤️ for Feishu users
+  </div>
+</div>
+
+<script>
+const TOOL_SCRIPT = `(function(){
+'use strict';
+if(!location.href.includes('feishu.cn/mail')){alert('\\u8BF7\\u5148\\u6253\\u5F00\\u98DE\\u4E66\\u90AE\\u7BB1 (feishu.cn/mail) \\u518D\\u4F7F\\u7528\\u6B64\\u5DE5\\u5177');return}
+if(document.getElementById('fmd-panel')){document.getElementById('fmd-panel').remove();var s=document.getElementById('fmd-style');if(s)s.remove();return}
+var st=document.createElement('style');st.id='fmd-style';
+st.textContent='#fmd-panel{position:fixed;top:16px;right:16px;width:380px;z-index:2147483647;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,0.12);overflow:hidden;user-select:none}#fmd-panel *{box-sizing:border-box;margin:0;padding:0}.fh{background:linear-gradient(135deg,#3370ff,#1a44cc);padding:16px 20px;cursor:move;display:flex;justify-content:space-between;align-items:center}.ft{color:#fff;font-size:15px;font-weight:600}.fx{background:rgba(255,255,255,.15);border:none;color:#fff;cursor:pointer;width:28px;height:28px;border-radius:8px;font-size:16px;display:flex;align-items:center;justify-content:center}.fx:hover{background:rgba(255,255,255,.3)}.fb{padding:20px}.fg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}.fc{text-align:center;padding:12px 8px;background:#f7f8fa;border-radius:10px}.fn{font-size:26px;font-weight:700;color:#3370ff;line-height:1.2}.fn.d{color:#00b578}.fn.s{color:#ff9500}.fl{font-size:11px;color:#8f959e;margin-top:4px}.fs{padding:10px 14px;background:#f7f8fa;border-radius:10px;font-size:13px;color:#646a73;margin-bottom:14px;min-height:42px;max-height:42px;overflow:hidden;word-break:break-all;line-height:1.5}.fo{display:flex;gap:10px;margin-bottom:14px;align-items:center}.fo label{font-size:13px;color:#646a73;white-space:nowrap}.fo select{padding:6px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px;outline:none;flex:1}.fo select:focus{border-color:#3370ff}.fa{width:100%;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s}.fa:active{transform:scale(.98)}.fa.go{background:#3370ff;color:#fff}.fa.go:hover{background:#2b5bff}.fa.hp{background:#ff4d4f;color:#fff}.fa.ok{background:#00b578;color:#fff}.flog{margin-top:12px;max-height:130px;overflow-y:auto;font-size:12px;padding:10px;background:#f7f8fa;border-radius:10px;display:none}.flog::-webkit-scrollbar{width:4px}.flog::-webkit-scrollbar-thumb{background:#d0d3d6;border-radius:2px}.fli{padding:3px 0;color:#646a73;border-bottom:1px solid #eee}.fli:last-child{border:none}';
+document.head.appendChild(st);
+var p=document.createElement('div');p.id='fmd-panel';
+p.innerHTML='<div class="fh" id="fmd-drag"><span class="ft">\\u{1F4CE} \\u90AE\\u7BB1\\u9644\\u4EF6\\u4E0B\\u8F7D\\u5668</span><button class="fx" id="fmd-x">\\u2715</button></div><div class="fb"><div class="fo"><label>\\u901F\\u5EA6</label><select id="fmd-spd"><option value=300>\\u6781\\u901F</option><option value=600 selected>\\u5FEB\\u901F</option><option value=1000>\\u6807\\u51C6</option><option value=1500>\\u6162\\u901F</option></select></div><div class="fg"><div class="fc"><div class="fn" id="fmd-p">0</div><div class="fl">\\u5DF2\\u5904\\u7406</div></div><div class="fc"><div class="fn d" id="fmd-d">0</div><div class="fl">\\u5DF2\\u4E0B\\u8F7D</div></div><div class="fc"><div class="fn s" id="fmd-s">0</div><div class="fl">\\u5DF2\\u8DF3\\u8FC7</div></div></div><div class="fs" id="fmd-st">\\u5C31\\u7EEA \\u2014 \\u70B9\\u51FB\\u300C\\u5F00\\u59CB\\u4E0B\\u8F7D\\u300D\\u81EA\\u52A8\\u4E0B\\u8F7D\\u6240\\u6709\\u90AE\\u4EF6\\u9644\\u4EF6</div><button class="fa go" id="fmd-btn">\\u5F00\\u59CB\\u4E0B\\u8F7D</button><div class="flog" id="fmd-log"></div></div>';
+document.body.appendChild(p);
+document.getElementById('fmd-x').onclick=function(){p.remove();st.remove()};
+var dx=0,dy=0,mx=0,my=0,dragging=false;
+var hd=document.getElementById('fmd-drag');
+hd.onmousedown=function(e){dragging=true;mx=e.clientX;my=e.clientY;var r=p.getBoundingClientRect();dx=r.left;dy=r.top;document.onmousemove=function(e2){if(!dragging)return;p.style.left=(dx+e2.clientX-mx)+'px';p.style.top=(dy+e2.clientY-my)+'px';p.style.right='auto'};document.onmouseup=function(){dragging=false;document.onmousemove=null}};
+var run=false,dlc=0,proc=0,skipc=0,seen=new Set();
+var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+function spd(){return parseInt(document.getElementById('fmd-spd').value)||600}
+function ui(s){document.getElementById('fmd-p').textContent=proc;document.getElementById('fmd-d').textContent=dlc;document.getElementById('fmd-s').textContent=skipc;if(s)document.getElementById('fmd-st').textContent=s}
+function addLog(m){var l=document.getElementById('fmd-log');l.style.display='block';var d=document.createElement('div');d.className='fli';d.textContent=new Date().toLocaleTimeString()+' '+m;l.insertBefore(d,l.firstChild);if(l.children.length>100)l.lastChild.remove()}
+function getCt(){var ds=document.querySelectorAll('div');for(var i=0;i<ds.length;i++){if(ds[i].scrollHeight>ds[i].clientHeight+50&&ds[i].querySelector('li[class*="mailFeedItem"]'))return ds[i]}return null}
+function getAtt(card){var fk=Object.keys(card).find(function(k){return k.startsWith('__reactFiber$')||k.startsWith('__reactInternalInstance$')});if(!fk)return null;var fb=card[fk];for(var d=0;d<10&&fb;d++){if(fb.memoizedProps&&fb.memoizedProps.attachment)return fb.memoizedProps.attachment;fb=fb.return}return null}
+function dlFile(fileKey,fileName){var a=document.createElement('a');a.href='https://internal-api.feishu.cn/space/api/box/stream/download/all/'+fileKey+'?mount_point=email';a.download=fileName;a.style.display='none';document.body.appendChild(a);a.click();a.remove()}
+async function go(){
+if(run){run=false;return}
+run=true;dlc=0;proc=0;skipc=0;seen.clear();
+var btn=document.getElementById('fmd-btn');
+btn.textContent='\\u23F9 \\u505C\\u6B62';btn.className='fa hp';btn.onclick=function(){run=false};
+document.getElementById('fmd-spd').disabled=true;
+var ct=getCt();if(ct)ct.scrollTop=0;
+await wait(1200);ui('\\u6B63\\u5728\\u626B\\u63CF\\u90AE\\u4EF6\\u5217\\u8868...');
+for(var sc=0;sc<30&&run;sc++){
+var items=document.querySelectorAll('li[class*="mailFeedItem"]');var nc=0;
+for(var i=0;i<items.length&&run;i++){
+var fresh=document.querySelectorAll('li[class*="mailFeedItem"]');
+if(i>=fresh.length)break;
+var sub=fresh[i].textContent.substring(0,80);
+if(seen.has(sub))continue;seen.add(sub);nc++;proc++;
+fresh[i].scrollIntoView({behavior:'instant',block:'nearest'});fresh[i].click();
+await wait(spd());
+var cards=document.querySelectorAll('div[class*="attachmentItem"]');
+if(!cards.length){skipc++;ui('\\u65E0\\u9644\\u4EF6\\uFF0C\\u8DF3\\u8FC7');continue}
+for(var ci=0;ci<cards.length&&run;ci++){
+var card=cards[ci];
+var att=getAtt(card);
+if(att&&att.fileKey){dlFile(att.fileKey,att.fileName);dlc++;addLog('\\u2705 '+att.fileName);ui('\\u4E0B\\u8F7D: '+att.fileName);await wait(200)}
+else{var nm=card.querySelector('[title]');var fn=nm?nm.getAttribute('title'):'\\u672A\\u77E5';skipc++;addLog('\\u26A0\\uFE0F '+fn)}
+}}
+if(nc===0)break;
+var c2=getCt();if(c2)c2.scrollBy(0,c2.clientHeight*0.8);await wait(800)}
+run=false;document.getElementById('fmd-spd').disabled=false;
+btn.textContent='\\u2714 \\u5B8C\\u6210';btn.className='fa ok';btn.onclick=go;
+ui('\\u5B8C\\u6210\\uFF01\\u5904\\u7406 '+proc+' \\u5C01\\uFF0C\\u4E0B\\u8F7D '+dlc+' \\u4E2A\\uFF0C\\u8DF3\\u8FC7 '+skipc+' \\u4E2A');
+addLog('===== \\u5B8C\\u6210 =====')
+}
+document.getElementById('fmd-btn').onclick=go;
+})();`;
+
+document.getElementById('bookmarklet').href = 'javascript:' + encodeURIComponent(TOOL_SCRIPT);
+
+const codePreview = document.getElementById('codePreview');
+codePreview.textContent = TOOL_SCRIPT.substring(0, 200) + '...';
+
+function copyScript() {
+  navigator.clipboard.writeText(TOOL_SCRIPT).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '已复制 ✓';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '复制代码';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>
